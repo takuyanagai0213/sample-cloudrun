@@ -1,0 +1,58 @@
+# Sample Skaffold configuration for Cloud Run deployment
+# This is a standalone config for learning purposes
+apiVersion: skaffold/v4beta7
+kind: Config
+metadata:
+  name: sample-cloudrun
+# Manifest files to deploy
+manifests:
+  rawYaml:
+    - deploy/environments/local/service.yaml
+# Deploy to Cloud Run
+deploy:
+  cloudrun: {}
+# Build configuration
+build:
+  # Use local Docker for building
+  local:
+    push: false
+  # Tag policy - use git commit SHA
+  tagPolicy:
+    gitCommit:
+      variant: AbbrevCommitSha
+      prefix: sample-cloudrun-
+  # Artifacts to build
+  artifacts:
+    - image: sample-cloudrun
+      docker:
+        dockerfile: Dockerfile
+# Profiles for different environments
+profiles:
+  # Local development profile
+  - name: local
+    activation:
+      - command: dev
+    build:
+      local:
+        push: false
+    deploy:
+      cloudrun: {}
+  # Staging profile (replace YOUR_PROJECT_ID with your GCP project)
+  - name: staging
+    build:
+      googleCloudBuild: {}
+      tagPolicy:
+        gitCommit:
+          variant: AbbrevCommitSha
+          prefix: sample-cloudrun-
+      artifacts:
+        - image: asia-northeast1-docker.pkg.dev/YOUR_PROJECT_ID/YOUR_REPO/sample-cloudrun
+          docker:
+            dockerfile: Dockerfile
+    manifests:
+      rawYaml:
+        - deploy/environments/staging/service.yaml
+    deploy:
+      cloudrun:
+        projectid: YOUR_PROJECT_ID
+        region: asia-northeast1

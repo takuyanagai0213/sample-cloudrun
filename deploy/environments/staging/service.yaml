@@ -1,0 +1,29 @@
+# Knative Service manifest for Cloud Run (Staging)
+# Replace YOUR_PROJECT_ID and YOUR_REPO with your GCP project and Artifact Registry repo
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: sample-cloudrun
+spec:
+  template:
+    spec:
+      containerConcurrency: 80
+      timeoutSeconds: 300
+      containers:
+        # Image will be replaced by Skaffold during deployment
+        - image: asia-northeast1-docker.pkg.dev/YOUR_PROJECT_ID/YOUR_REPO/sample-cloudrun
+          resources:
+            limits:
+              memory: "512Mi"
+              cpu: "1"
+          ports:
+            - containerPort: 8080
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 10
+            failureThreshold: 3
+          env:
+            - name: NODE_ENV
+              value: "staging"

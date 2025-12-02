@@ -1,0 +1,33 @@
+# Knative Service manifest for Cloud Run
+# This is a minimal configuration for local testing
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: sample-cloudrun
+spec:
+  template:
+    spec:
+      # Container concurrency - how many requests a single container can handle
+      containerConcurrency: 80
+      # Request timeout
+      timeoutSeconds: 300
+      containers:
+        # Image will be replaced by Skaffold during deployment
+        - image: sample-cloudrun
+          resources:
+            limits:
+              memory: "512Mi"
+              cpu: "1"
+          ports:
+            - containerPort: 8080
+          # Health check
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 10
+            failureThreshold: 3
+          # Environment variables (example)
+          env:
+            - name: NODE_ENV
+              value: "production"
